@@ -1,0 +1,15 @@
+{
+  "name": "HairFuel – Hair Nutrition Tracker",
+  "short_name": "HairFuel",
+  "description": "Log what you eat and see how close you are to your personal hair-nutrition targets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ec",
+  "theme_color": "#2e6a4d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

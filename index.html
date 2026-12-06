@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e6a4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HairFuel">
+<title>HairFuel – Daily Hair Nutrition Tracker</title>
+<style>
+:root{--bg:#f5f3ec;--card:#fff;--ink:#1d2823;--mute:#5e6b64;--line:#e3e0d6;--g:#2e6a4d;--gl:#e2efe7;--amb:#935500;--ambl:#fdeccd;--red:#a8382a;--redl:#fbe0db;--lime:#4f7d2a;--limel:#e8f1d9;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121815;--card:#1b241f;--ink:#eaf1ed;--mute:#9fb0a6;--line:#2c3832;--g:#6fcf9d;--gl:#21392c;--amb:#f0b35a;--ambl:#3a2b12;--red:#ff9d8e;--redl:#40201b;--lime:#b3dc78;--limel:#2b3a1a;--on:#10281c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:calc(12px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin-inline:auto}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:1.05rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.mute{color:var(--mute)}
+small{color:var(--mute);font-size:.8rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" aria-label="Main"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.top h1{font-size:1.35rem}
+.sync{font-size:.75rem;color:var(--mute);display:flex;align-items:center;gap:5px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--amb);display:inline-block}
+.sync.ok i{background:var(--g)}
+.dn{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
+.dn button{border:1px solid var(--line);background:var(--card);border-radius:10px;width:40px;height:40px;font-size:1.1rem}
+.dn button:disabled{opacity:.35;cursor:default}
+.dn b{min-width:130px;text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav .in{display:flex;max-width:640px;width:100%}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.72rem;color:var(--mute);min-height:48px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--g);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.hero{display:flex;gap:16px;align-items:center}
+.ring{width:112px;height:112px;flex:none}
+.ring .rb{fill:none;stroke:var(--line);stroke-width:10}
+.ring .rf{fill:none;stroke:var(--g);stroke-width:10;stroke-linecap:round}
+.ring .rt{font-size:34px;font-weight:700;fill:var(--ink)}
+.hero h2{font-size:1.1rem}
+.kb{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.kb i{display:block;height:100%;background:var(--g);border-radius:99px}
+.nr{padding:11px 0;border-top:1px solid var(--line)}
+.nr:first-of-type{border-top:0}
+.nh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nh b{font-size:.98rem}
+.nv{margin-left:auto;font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 5px}
+.bar i{display:block;height:100%;border-radius:99px}
+.t1i{background:var(--red)}.t2i{background:var(--amb)}.t3i{background:var(--lime)}.t4i{background:var(--g)}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px}
+.t1{background:var(--redl);color:var(--red)}.t2{background:var(--ambl);color:var(--amb)}.t3{background:var(--limel);color:var(--lime)}.t4{background:var(--gl);color:var(--g)}
+.focus{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--on);background:var(--g);padding:1px 7px;border-radius:99px}
+.why{font-size:.78rem;color:var(--mute)}
+.ns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--gl);color:var(--ink);border-radius:12px;padding:8px 11px;text-align:left;font-size:.86rem;min-height:44px}
+.chip small{display:block;color:var(--g);font-weight:600}
+.sg h3{font-size:.92rem;margin-top:12px}
+.tips{margin:8px 0 0;padding-left:18px}
+.tips li{margin:6px 0;font-size:.9rem}
+.btn{background:var(--g);color:var(--on);border:0;border-radius:12px;padding:13px 18px;font-weight:600;min-height:48px;width:100%}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--redl);color:var(--red);border:1px solid var(--red)}
+.fab{margin-top:6px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:.88rem;min-height:40px}
+.seg button.on{background:var(--g);color:var(--on);border-color:var(--g);font-weight:600}
+.search{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0 6px}
+.fr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fr:first-child{border-top:0}
+.fr>div{flex:1;min-width:0}
+.fr b{display:block;font-size:.95rem}
+.add{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--g);color:var(--on);font-size:1.4rem;line-height:1}
+.mini{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 4px}
+.mini .card{margin:0}
+.mh{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 2px}
+.le{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.le>div:first-child{flex:1;min-width:0}
+.le b{display:block;font-size:.92rem}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.st span{min-width:30px;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hrow:first-of-type{border-top:0}
+.hrow .d{width:84px;font-size:.85rem}
+.hrow .bar{flex:1;margin:0}
+.hrow .sc{width:34px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+fieldset{border:0;padding:0;margin:0 0 4px;min-width:0}
+legend,.lb{font-weight:600;font-size:.92rem;padding:0;margin:14px 0 6px;display:block}
+.hint{font-size:.8rem;color:var(--mute);margin:-2px 0 6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pill span{display:block;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-size:.9rem;min-height:42px;display:flex;align-items:center}
+.pill input:checked+span{background:var(--g);color:var(--on);border-color:var(--g);font-weight:600}
+.pill input:focus-visible+span{outline:3px solid var(--g);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+.fld input[type=text],.fld input[type=number],.fld input[type=password]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;min-height:46px}
+.err{background:var(--redl);color:var(--red);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+.hide{display:none}
+.tr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+.tr:first-of-type{border-top:0}
+.tr b{font-variant-numeric:tabular-nums}
+.note{font-size:.8rem;color:var(--mute);line-height:1.4}
+.welcome h1{font-size:1.5rem}
+details.card summary{cursor:pointer;font-weight:600;min-height:32px}
+.sync.err i{background:var(--red)}
+</style>
+
+<script>
+/* ---------- nutrient + food data ---------- */
+const NUT=[
+ {k:'protein',n:'Protein',u:'g',d:0,i:1,why:'Hair is mostly keratin, a protein'},
+ {k:'iron',n:'Iron',u:'mg',d:1,i:2,why:'Low iron is a common cause of shedding'},
+ {k:'zinc',n:'Zinc',u:'mg',d:1,i:3,why:'Supports follicle repair and scalp oil balance'},
+ {k:'vitD',n:'Vitamin D',u:'IU',d:0,i:4,why:'Linked to the hair growth cycle'},
+ {k:'b12',n:'Vitamin B12',u:'µg',d:1,i:5,why:'Helps deliver oxygen to follicles'},
+ {k:'biotin',n:'Biotin (B7)',u:'µg',d:0,i:6,why:'Supports keratin production'},
+ {k:'vitC',n:'Vitamin C',u:'mg',d:0,i:7,why:'Builds collagen and boosts iron absorption'},
+ {k:'vitA',n:'Vitamin A',u:'µg',d:0,i:8,why:'Keeps scalp oil healthy (too much can backfire)'},
+ {k:'vitE',n:'Vitamin E',u:'mg',d:1,i:9,why:'Antioxidant that supports scalp circulation'},
+ {k:'omega3',n:'Omega-3 (ALA)',u:'g',d:1,i:10,why:'Calms scalp inflammation, adds shine'}
+];
+const UL={iron:45,zinc:40,vitD:4000,vitC:2000};
+const CATS=[['all','All'],['dairy','Dairy & eggs'],['legume','Dal & beans'],['veg','Veg & greens'],['fruit','Fruit'],['grain','Grains'],['nut','Nuts & seeds'],['other','Other & supplements']];
+const MEALS=['Breakfast','Lunch','Snack','Dinner'];
+/* vector: kcal, protein g, iron mg, zinc mg, vit D IU, B12 µg, biotin µg, vit C mg, vit A µg RAE, vit E mg, omega-3 ALA g  (typical per-serving approximations) */
+const RAW=[
+['milk_t','Toned milk','1 glass (250 ml)','dairy',['dairy','lactose'],[130,8.5,.1,1,0,1.2,4,2,80,.1,.02]],
+['milk_f','Full-cream milk','1 glass (250 ml)','dairy',['dairy','lactose'],[165,8,.1,1,0,1.2,4,2,110,.2,.05]],
+['milk_d','Vitamin D–fortified milk','1 glass (250 ml)','dairy',['dairy','lactose'],[130,8.5,.1,1,100,1.2,4,2,90,.1,.02]],
+['curd','Curd (dahi)','1 katori (150 g)','dairy',['dairy'],[95,5,.1,.8,0,.6,3,1,40,.1,.02]],
+['greek','Greek yogurt','150 g','dairy',['dairy'],[110,15,.1,1,0,.8,4,0,10,.1,0]],
+['paneer','Paneer','50 g (4–5 cubes)','dairy',['dairy'],[145,9,.2,.8,0,.4,2,0,60,.2,.05]],
+['cheese','Cheese','20 g (1 slice)','dairy',['dairy'],[70,4.5,.1,.7,2,.2,1,0,60,.1,.02]],
+['chaas','Buttermilk (chaas)','1 glass (250 ml)','dairy',['dairy'],[40,2,.1,.4,0,.4,1,1,10,0,0]],
+['ghee','Ghee','1 tsp (5 g)','dairy',['dairy'],[45,0,0,0,0,0,0,0,40,.1,.01]],
+['chai','Milk tea / coffee','1 cup (150 ml)','dairy',['dairy','lactose','tea'],[60,2,0,.2,0,.3,1,0,25,0,0]],
+['egg','Boiled egg','1 egg','dairy',['egg'],[75,6.3,.9,.6,40,.5,10,0,80,.5,.03]],
+['toor','Toor dal','1 katori (150 g)','legume',[],[125,7,1.8,1,0,0,3,1,3,.2,.02]],
+['moong','Moong dal','1 katori (150 g)','legume',[],[110,7,1.4,.9,0,0,3,1,3,.2,.03]],
+['masoor','Masoor dal','1 katori (150 g)','legume',[],[120,7.5,1.8,1,0,0,3,1,3,.2,.02]],
+['chana','Chana masala / chickpeas','1 katori (150 g)','legume',[],[250,12,4,2.5,0,0,0,3,10,.6,.1]],
+['rajma','Rajma curry','1 katori (150 g)','legume',[],[230,11,3.2,1.7,0,0,0,2,15,.4,.25]],
+['sprouts','Moong sprouts','1 katori (100 g)','legume',[],[90,7,1.4,1,0,0,2,13,2,.2,.02]],
+['soyac','Soya chunks (cooked)','1 katori (100 g)','legume',['soy'],[150,17,3,1.5,0,0,0,0,0,.3,.2]],
+['tofu','Tofu','100 g','legume',['soy'],[80,8,2,1,0,0,0,0,0,0,.3]],
+['peanut','Roasted peanuts','30 g (a handful)','legume',['nut'],[170,7.5,.7,1,0,0,10,0,0,2.5,0]],
+['pbutter','Peanut butter','1 tbsp (16 g)','legume',['nut'],[95,4,.3,.4,0,0,5,0,0,1.5,0]],
+['palak','Palak (spinach) sabzi','1 katori (100 g)','veg',[],[70,3,3,.8,0,0,0,10,470,2,.1]],
+['palakp','Palak paneer','1 katori (150 g)','veg',['dairy'],[280,12,3.2,1.8,0,.3,3,12,380,2.5,.1]],
+['methi','Methi (fenugreek) leaves','1 katori (100 g)','veg',[],[60,3,2,.6,0,0,0,10,190,1,0]],
+['moringa','Moringa (drumstick) leaves','1 katori (100 g)','veg',[],[70,5,3.5,.8,0,0,0,50,400,3,.1]],
+['mixveg','Mixed veg sabzi','1 katori (150 g)','veg',[],[100,3,1,.5,0,0,1,15,100,1,.02]],
+['broccoli','Broccoli (cooked)','100 g','veg',[],[35,2.4,.7,.4,0,0,.5,65,31,1.5,.1]],
+['carrot','Carrot (raw)','1 medium (80 g)','veg',[],[33,.8,.2,.2,0,0,.3,6,670,.5,0]],
+['sweetp','Sweet potato (boiled)','1 medium (130 g)','veg',[],[115,2,.8,.4,0,0,3,3,700,.4,0]],
+['tomato','Tomato','1 medium (100 g)','veg',[],[20,1,.3,.2,0,0,.1,15,40,.5,0]],
+['capsi','Bell pepper (capsicum)','100 g','veg',[],[25,1,.4,.2,0,0,.5,100,50,1,0]],
+['mushuv','UV-exposed mushrooms','100 g','veg',[],[25,3,.5,.5,400,0,10,0,0,0,0]],
+['banana','Banana','1 medium','fruit',[],[105,1.3,.3,.2,0,0,.2,10,4,.1,0]],
+['amla','Amla (Indian gooseberry)','1 medium (40 g)','fruit',[],[20,.3,.1,0,0,0,0,200,1,0,0]],
+['guava','Guava','1 medium (100 g)','fruit',[],[68,2.5,.3,.2,0,0,0,220,31,.7,.1]],
+['orange','Orange','1 medium','fruit',[],[62,1.2,.1,.1,0,0,.5,70,14,.2,0]],
+['papaya','Papaya','1 katori (150 g)','fruit',[],[60,1,.4,.2,0,0,0,90,100,.4,.03]],
+['lemon','Lemon squeeze','½ lemon','fruit',[],[4,0,0,0,0,0,0,10,0,0,0]],
+['oats','Oats porridge','40 g dry oats','grain',[],[150,5,1.7,1.5,0,0,8,0,0,.4,.05]],
+['roti','Whole-wheat roti','1 roti','grain',[],[110,3.5,1,.7,0,0,2,0,0,.3,.02]],
+['rice','Rice (cooked)','1 katori (150 g)','grain',[],[195,4,.3,.8,0,0,.5,0,0,.1,.01]],
+['ragi','Ragi roti','1 roti','grain',[],[120,3,2,.8,0,0,1,0,0,.2,.03]],
+['poha','Poha','1 plate (150 g)','grain',[],[250,5,2.5,1,0,0,2,5,10,.5,.02]],
+['idli','Idli','2 idli','grain',[],[130,4,.6,.5,0,0,1,0,0,.1,0]],
+['dosa','Plain dosa','1 dosa','grain',[],[130,3,.6,.4,0,0,1,0,0,.1,0]],
+['almond','Almonds','10 almonds (12 g)','nut',['nut'],[70,2.5,.5,.4,0,0,6,0,0,3.1,0]],
+['walnut','Walnuts','4 halves (14 g)','nut',['nut'],[90,2,.4,.4,0,0,2.7,0,0,.1,1.3]],
+['cashew','Cashews','10 cashews (15 g)','nut',['nut'],[85,2.7,.9,.9,0,0,0,0,0,.1,0]],
+['flax','Ground flaxseed (alsi)','1 tbsp (7 g)','nut',[],[37,1.3,.4,.3,0,0,0,0,0,0,1.6]],
+['chia','Chia seeds','1 tbsp (12 g)','nut',[],[58,2,.9,.5,0,0,0,0,0,.1,2]],
+['pumpkin','Pumpkin seeds','20 g (2 tbsp)','nut',[],[110,6,1.8,1.6,0,0,0,0,0,.7,.02]],
+['sunfl','Sunflower seeds','20 g (2 tbsp)','nut',[],[115,4,1,1,0,0,13,0,0,7,.01]],
+['sesame','Sesame seeds (til)','1 tbsp (9 g)','nut',[],[52,1.6,1.3,.7,0,0,0,0,0,0,.02]],
+['soymilk','Fortified soy milk','1 glass (250 ml)','other',['soy'],[100,7,1,1,100,1.2,0,0,60,.1,.1]],
+['sun','Midday sun, ~15 min (rough estimate)','arms & face exposed','other',[],[0,0,0,0,400,0,0,0,0,0,0]],
+['d3','Vitamin D3 tablet','1000 IU','other',['supp'],[0,0,0,0,1000,0,0,0,0,0,0]],
+['b12t','Vitamin B12 tablet','250 µg','other',['supp'],[0,0,0,0,0,0,250,0,0,0,0].map((x,i)=>i===5?250:x)]
+];
+const FOODS=RAW.map(r=>({id:r[0],n:r[1],s:r[2],c:r[3],f:r[4],v:r[5]}));
+const F={};FOODS.forEach(f=>F[f.id]=f);
+F.b12t.v=[0,0,0,0,0,250,0,0,0,0,0];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayStr=()=>ds(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ds(new Date(y,m-1,d+n));};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});};
+const num=(v,d)=>{if(v>=100)return Math.round(v).toLocaleString();if(v>=10&&!d)return String(Math.round(v));return (Math.round(v*10)/10).toString();};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const defaultMeal=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h<19?'Snack':'Dinner';};
+const tier=r=>r>=1?4:r>=.7?3:r>=.35?2:1;
+const TL=['','Low','Building','Almost there','Met'];
+
+/* ---------- state + storage ---------- */
+const LS='hairfuel.v1';
+let S={profile:null,days:{}};
+let view='today',date=todayStr(),lastToday=date,meal=defaultMeal(),cat='all',search='',editing=false,resetArm=false,sync='off';
+const CFG='hairfuel.cfg';
+let cfg={url:'',token:''};
+const queues={};
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S.profile=o.profile||null;S.days=o.days||{};}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function loadCfg(){try{const r=localStorage.getItem(CFG);if(r)cfg=Object.assign(cfg,JSON.parse(r));}catch(e){}}
+function saveCfg(){try{localStorage.setItem(CFG,JSON.stringify(cfg));}catch(e){}}
+const hasSheet=()=>/^https:\/\/script\.google\.com\/macros\/s\/[^\/\s]+\/exec$/.test(cfg.url)&&!!cfg.token;
+async function sheetPost(body){
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:cfg.token},body))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j;
+}
+async function sheetLoad(){
+  const r=await fetch(cfg.url+'?action=load&days=30&token='+encodeURIComponent(cfg.token));
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j;
+}
+function enqueue(key,fn){
+  queues[key]=(queues[key]||Promise.resolve()).then(fn).then(()=>{if(sync!=='err'||!hasSheet())return;sync='ok';paintSync();}).catch(()=>{sync='err';paintSync();});
+}
+function syncProfile(){if(!hasSheet())return;enqueue('profile',()=>sheetPost({action:'saveProfile',profile:S.profile||null}));}
+function syncDay(d){
+  if(!hasSheet())return;
+  enqueue('day-'+d,()=>{
+    const entries=(S.days[d]||[]).map(e=>{const f=F[e.f];return {id:e.id,f:e.f,fn:f?f.n:e.f,q:e.q,m:e.m,t:e.t||0,n:f?f.v.map(x=>Math.round(x*e.q*100)/100):[]};});
+    return sheetPost({action:'saveDay',date:d,entries:entries});
+  });
+}
+function persistDay(d){saveLocal();syncDay(d);}
+function paintSync(){
+  const e=$('#sync');if(!e)return;
+  const st=!hasSheet()?'off':sync;
+  e.className='sync'+(st==='ok'?' ok':st==='err'?' err':'');
+  e.innerHTML='<i></i>'+({off:'Saved on this device',syncing:'Syncing…',ok:'Synced to Google Sheet',err:'Sheet unreachable — saved here'}[st]||'');
+}
+async function syncFromSheet(manual){
+  if(!hasSheet())return false;
+  sync='syncing';paintSync();
+  try{
+    const j=await sheetLoad();
+    if(j.profile){S.profile=j.profile;}else if(S.profile){syncProfile();}
+    const remote=j.days||{};
+    Object.keys(remote).forEach(d=>{S.days[d]=remote[d];});
+    const cutoff=addDays(todayStr(),-30);
+    Object.keys(S.days).forEach(d=>{if(!(d in remote)&&d>=cutoff&&(S.days[d]||[]).length)syncDay(d);});
+    saveLocal();sync='ok';
+    if(S.profile&&!editing)render();else paintSync();
+    return true;
+  }catch(e){
+    sync='err';paintSync();
+    if(manual)toast('Could not reach your sheet — check the URL and secret');
+    return false;
+  }
+}
+
+/* ---------- targets ---------- */
+function targets(p){
+  const m=p.sex==='m',f=p.sex==='f';
+  const pick=(a,b)=>m?a:f?b:(a+b)/2;
+  const preg=p.stage==='pregnant',lact=p.stage==='lactating';
+  const bmr=10*p.w+6.25*p.h-5*p.age+(m?5:f?-161:-78);
+  let kcal=bmr*[1.2,1.375,1.55,1.725][p.act];
+  if(!preg&&!lact){if(p.goal==='lose')kcal-=400;if(p.goal==='gain')kcal+=300;}
+  if(preg)kcal+=300;if(lact)kcal+=500;
+  kcal=Math.max(kcal,m?1500:1200);
+  const base=(p.act>=2||(p.goal==='lose'&&!preg&&!lact))?1.2:1.0;
+  let prot=p.w*base+(preg?15:0)+(lact?20:0);prot=Math.max(prot,46);
+  const menstr=!m&&p.stage==='none'&&p.periods!=='none';
+  let iron;
+  if(preg)iron=27;else if(lact)iron=23;
+  else if(m)iron=p.age<18?22:19;
+  else if(menstr)iron=p.age<18?30:29;
+  else iron=19;
+  return {
+    kcal:Math.round(kcal/10)*10,
+    protein:Math.round(prot),
+    iron:iron,
+    zinc:preg?14.5:lact?14.1:pick(17,13.2),
+    vitD:p.age>=70?800:600,
+    b12:preg?2.6:lact?2.8:2.4,
+    biotin:lact?35:30,
+    vitC:preg?80:lact?115:pick(80,65),
+    vitA:preg?900:lact?950:pick(1000,840),
+    vitE:pick(10,8),
+    omega3:preg?1.4:lact?1.3:pick(1.6,1.1)
+  };
+}
+function allowed(p){
+  return FOODS.filter(f=>{
+    if(p.diet==='vegan'&&(f.f.includes('dairy')||f.f.includes('egg')||f.id==='ghee'))return false;
+    if(f.c==='dairy'&&p.diet==='vegan'&&!f.f.length)return false;
+    if(p.diet==='veg'&&f.f.includes('egg'))return false;
+    if(p.diet==='vegan'&&['milk_t','milk_f','milk_d','curd','greek','paneer','cheese','chaas','ghee','chai','palakp','egg'].includes(f.id))return false;
+    if(p.allergies.includes('lactose')&&f.f.includes('lactose'))return false;
+    if(p.allergies.includes('nuts')&&f.f.includes('nut'))return false;
+    if(p.allergies.includes('soy')&&f.f.includes('soy'))return false;
+    return true;
+  });
+}
+function totals(d){
+  const t=new Array(11).fill(0);
+  (S.days[d]||[]).forEach(e=>{const f=F[e.f];if(!f)return;for(let i=0;i<11;i++)t[i]+=f.v[i]*e.q;});
+  return t;
+}
+function score(tot,T){return Math.round(100*NUT.reduce((a,n)=>a+Math.min(1,tot[n.i]/T[n.k]),0)/NUT.length);}
+const FOCUS={hairfall:['iron','protein','zinc'],thinning:['protein','biotin','vitD'],dry:['omega3','vitE','protein'],dandruff:['zinc','omega3','biotin'],slow:['protein','vitC','iron']};
+function focusSet(p){const s=new Set();(p.concerns||[]).forEach(c=>(FOCUS[c]||[]).forEach(k=>s.add(k)));(p.defs||[]).forEach(c=>s.add(c==='b12'?'b12':c==='vitD'?'vitD':'iron'));return s;}
+
+/* ---------- views ---------- */
+function ring(sc){const C=2*Math.PI*52;return '<svg viewBox="0 0 120 120" class="ring" role="img" aria-label="Hair score '+sc+' out of 100"><circle cx="60" cy="60" r="52" class="rb"/><circle cx="60" cy="60" r="52" class="rf" stroke-dasharray="'+(sc/100*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" dominant-baseline="central" class="rt">'+sc+'</text></svg>';}
+function scoreWords(sc,any){if(!any)return['Nothing logged yet','Add what you ate to see how close you are.'];if(sc>=85)return['Excellent hair-fuel day','You have covered almost everything.'];if(sc>=60)return['Good progress','A few nutrients still need a boost.'];if(sc>=30)return['Building up','Keep logging — see ideas below.'];return['Just getting started','Small additions will move this quickly.'];}
+function dayHead(){const isT=date===todayStr();return '<div class="dn"><button data-act="prevday" aria-label="Previous day">‹</button><b>'+(isT?'Today · ':'')+fmtDate(date)+'</b><button data-act="nextday" aria-label="Next day"'+(isT?' disabled':'')+'>›</button></div>';}
+function suggest(idx,k,T,p){
+  const al=allowed(p);
+  const list=al.filter(f=>f.v[idx]>0&&f.v[0]<=320&&!(f.c==='other'&&f.id!=='soymilk'&&k!=='vitD'&&k!=='b12'&&k!=='biotin'))
+    .map(f=>({f,r:f.v[idx]/T[k]})).sort((a,b)=>b.r-a.r);
+  const out=[];
+  for(const x of list){if(x.f.id==='b12t'&&k==='biotin')continue;out.push(x);if(out.length>=3)break;}
+  return out;
+}
+function tipsFor(p,tot,T){
+  const t=[];
+  const lowD=tot[4]/T.vitD<.5;
+  if(p.sun==='rare'||(p.defs||[]).includes('vitD')||lowD)t.push('Vitamin D is hard to get from food alone. About 15 min of midday sun on arms/face helps; ask your doctor about a vitamin D blood test before starting supplements.');
+  if(p.diet==='vegan')t.push('Vegan diets need a dependable B12 source — fortified foods or a supplement. Check your level with a blood test.');
+  else if(tot[5]/T.b12<.5)t.push('B12 comes almost only from dairy, eggs and fortified foods. If your intake stays low, ask about a B12 blood test.');
+  if(p.tea)t.push('Keep chai/coffee at least an hour away from iron-rich meals, and add lemon, amla or guava to dal and greens to absorb more iron.');
+  if(p.periods==='heavy'||(p.defs||[]).includes('iron')||(p.concerns||[]).includes('hairfall'))t.push('Ongoing shedding plus low iron is common. A ferritin test is worth asking your doctor about.');
+  if(p.stage!=='none'&&p.sex!=='m')t.push('Needs change in pregnancy and breastfeeding — follow your doctor’s plan, and avoid high-dose vitamin A supplements.');
+  if(p.allergies.includes('nuts'))t.push('No nuts needed: lean on pumpkin, sunflower, flax and chia seeds (if seeds suit you).');
+  t.push('Sudden, patchy or very heavy hair loss needs a doctor or dermatologist — this app can’t diagnose.');
+  return t.slice(0,5);
+}
+function viewToday(){
+  const p=S.profile,T=targets(p),tot=totals(date),sc=score(tot,T),any=(S.days[date]||[]).length>0;
+  const [h1,h2]=scoreWords(sc,any),foc=focusSet(p);
+  const order=NUT.slice().sort((a,b)=>(foc.has(b.k)?1:0)-(foc.has(a.k)?1:0)||NUT.indexOf(a)-NUT.indexOf(b));
+  const rows=order.map(n=>{
+    const v=tot[n.i],t=T[n.k],r=v/t,ti=tier(r),over=UL[n.k]&&v>UL[n.k];
+    return '<div class="nr"><div class="nh"><b>'+n.n+'</b>'+(foc.has(n.k)?'<span class="focus">Focus</span>':'')+'<span class="nv">'+num(v,n.d)+' / '+num(t,n.d)+' '+n.u+'</span></div><div class="bar" role="img" aria-label="'+n.n+' '+Math.round(r*100)+' percent of target"><i class="t'+ti+'i" style="width:'+Math.min(100,r*100).toFixed(0)+'%"></i></div><div class="ns"><span class="tag '+(over?'t1':'t'+ti)+'">'+(over?'Above safe limit':TL[ti])+' · '+Math.round(r*100)+'%</span><span class="why">'+n.why+'</span></div></div>';
+  }).join('');
+  const needs=NUT.map(n=>({n,r:tot[n.i]/T[n.k]})).filter(x=>x.r<1).sort((a,b)=>a.r-b.r).slice(0,3);
+  let sg='';
+  if(needs.length){
+    sg='<div class="card sg"><h2>Next best bites</h2><small>Tap to add to '+meal.toLowerCase()+'. Based on your diet and allergies.</small>'+needs.map(x=>{
+      const items=suggest(x.n.i,x.n.k,T,p);
+      return '<h3>'+x.n.n+' <span class="mute" style="font-weight:400">· '+Math.round(x.r*100)+'% so far</span></h3><div class="chips">'+items.map(it=>'<button class="chip" data-act="add" data-id="'+it.f.id+'">+ '+esc(it.f.n)+' <small>'+esc(it.f.s)+' → +'+Math.round(it.r*100)+'% of daily '+x.n.n.toLowerCase()+(it.f.f.includes('supp')?' (supplement: ask your doctor)':'')+'</small></button>').join('')+'</div>';
+    }).join('')+'</div>';
+  }else{sg='<div class="card"><h2>All targets met 🎉</h2><small>Nice work — no need to add more today.</small></div>';}
+  const tips=tipsFor(p,tot,T).map(x=>'<li>'+esc(x)+'</li>').join('');
+  return '<div class="top"><h1>Hi'+(p.name?', '+esc(p.name):'')+'</h1><span class="sync" id="sync"></span></div>'+dayHead()+
+  '<div class="card hero">'+ring(sc)+'<div style="flex:1;min-width:0"><h2>'+h1+'</h2><div class="mute" style="font-size:.88rem">'+h2+'</div><div class="note" style="margin-top:8px">Energy: <b>'+Math.round(tot[0]).toLocaleString()+'</b> / '+T.kcal.toLocaleString()+' kcal</div><div class="kb"><i style="width:'+Math.min(100,tot[0]/T.kcal*100).toFixed(0)+'%"></i></div></div></div>'+
+  '<button class="btn fab" data-act="tab" data-v="log">＋ Log what I ate</button>'+
+  '<div class="card"><h2>Hair nutrients</h2><small>Hair score = average progress across these 10 nutrients (each capped at 100%).</small><div style="margin-top:6px">'+rows+'</div></div>'+sg+
+  '<div class="card"><h2>For you</h2><ul class="tips">'+tips+'</ul></div>';
+}
+function miniHtml(){
+  const p=S.profile,T=targets(p),tot=totals(date),sc=score(tot,T);
+  return '<div class="card row sp"><div><b>Hair score '+sc+'</b><div class="note">'+Math.round(tot[0]).toLocaleString()+' / '+T.kcal.toLocaleString()+' kcal</div></div><div style="flex:1;max-width:45%"><div class="kb"><i style="width:'+sc+'%"></i></div></div></div>';
+}
+function loggedHtml(){
+  const es=S.days[date]||[];
+  if(!es.length)return '<p class="mute" style="margin:6px 0">Nothing logged for this day yet. Search below and tap ＋.</p>';
+  return MEALS.map(m=>{
+    const g=es.filter(e=>e.m===m);if(!g.length)return '';
+    return '<div class="mh">'+m+'</div>'+g.map(e=>{const f=F[e.f];if(!f)return '';return '<div class="le"><div><b>'+esc(f.n)+'</b><small>'+esc(f.s)+' · '+Math.round(f.v[0]*e.q)+' kcal</small></div><div class="st"><button data-act="dec" data-eid="'+e.id+'" aria-label="Less">−</button><span>'+e.q+'×</span><button data-act="inc" data-eid="'+e.id+'" aria-label="More">+</button><button data-act="del" data-eid="'+e.id+'" aria-label="Remove '+esc(f.n)+'">✕</button></div></div>';}).join('');
+  }).join('');
+}
+function viewLog(){
+  const isT=date===todayStr();
+  return '<div class="top"><h1>Log food</h1><span class="sync" id="sync"></span></div>'+dayHead()+
+  '<div class="mini" id="mini">'+miniHtml()+'</div>'+
+  '<div class="card"><h2>Logged'+(isT?' today':'')+'</h2><div id="logged">'+loggedHtml()+'</div></div>'+
+  '<div class="lb" style="margin:14px 2px 4px">Add to</div><div class="seg" role="group" aria-label="Meal">'+MEALS.map(m=>'<button data-act="meal" data-m="'+m+'" class="'+(m===meal?'on':'')+'">'+m+'</button>').join('')+'</div>'+
+  '<input class="search" id="q" type="search" placeholder="Search foods (dal, paneer, guava…)" value="'+esc(search)+'" autocomplete="off" aria-label="Search foods">'+
+  '<div class="seg" role="group" aria-label="Category">'+CATS.map(c=>'<button data-act="cat" data-c="'+c[0]+'" class="'+(c[0]===cat?'on':'')+'">'+c[1]+'</button>').join('')+'</div>'+
+  '<div class="card" id="foodlist"></div>';
+}
+function foodRowHtml(f,T){
+  const top=NUT.map(n=>({n,r:f.v[n.i]/T[n.k],v:f.v[n.i]})).filter(x=>x.r>=.05).sort((a,b)=>b.r-a.r).slice(0,2);
+  const hl=top.map(x=>x.n.n+' '+num(x.v,x.n.d)+' '+x.n.u).join(' · ');
+  return '<div class="fr"><div><b>'+esc(f.n)+'</b><small>'+esc(f.s)+' · '+f.v[0]+' kcal'+(hl?' · '+esc(hl):'')+'</small></div><button class="add" data-act="add" data-id="'+f.id+'" aria-label="Add '+esc(f.n)+'">＋</button></div>';
+}
+function renderFoodList(){
+  const el=$('#foodlist');if(!el)return;
+  const p=S.profile,T=targets(p);let list=allowed(p);
+  if(cat!=='all')list=list.filter(f=>f.c===cat);
+  const q=search.trim().toLowerCase();if(q)list=list.filter(f=>(f.n+' '+f.s).toLowerCase().includes(q));
+  el.innerHTML=list.length?list.map(f=>foodRowHtml(f,T)).join(''):'<p class="mute" style="margin:4px 0">No match. Try a simpler word (e.g. “dal”, “seeds”).</p>';
+}
+function refreshLog(){const a=$('#logged'),b=$('#mini');if(a)a.innerHTML=loggedHtml();if(b)b.innerHTML=miniHtml();}
+function viewHistory(){
+  const p=S.profile,T=targets(p),days=[];
+  for(let i=0;i<7;i++)days.push(addDays(todayStr(),-i));
+  const logged=days.filter(d=>(S.days[d]||[]).length);
+  const rows=days.map(d=>{const tot=totals(d),has=(S.days[d]||[]).length>0,sc=has?score(tot,T):0;return '<div class="hrow"><span class="d">'+(d===todayStr()?'Today':fmtDate(d))+'</span><div class="bar" role="img" aria-label="Score '+sc+'"><i class="t'+(has?tier(sc/100):1)+'i" style="width:'+sc+'%"></i></div><span class="sc">'+(has?sc:'–')+'</span></div>';}).join('');
+  let avg='';
+  if(logged.length){
+    const sums=new Array(11).fill(0);logged.forEach(d=>{const t=totals(d);for(let i=0;i<11;i++)sums[i]+=t[i];});
+    avg=NUT.map(n=>{const v=sums[n.i]/logged.length,r=v/T[n.k],ti=tier(r);return '<div class="nr"><div class="nh"><b>'+n.n+'</b><span class="nv">'+num(v,n.d)+' / '+num(T[n.k],n.d)+' '+n.u+'</span></div><div class="bar"><i class="t'+ti+'i" style="width:'+Math.min(100,r*100).toFixed(0)+'%"></i></div><span class="tag t'+ti+'">'+TL[ti]+' · '+Math.round(r*100)+'%</span></div>';}).join('');
+  }else avg='<p class="mute">Log a few days to see your averages.</p>';
+  const best=logged.length?Math.max(...logged.map(d=>score(totals(d),T))):0;
+  return '<div class="top"><h1>History</h1><span class="sync" id="sync"></span></div><div class="card"><h2>Last 7 days — hair score</h2><div style="margin-top:6px">'+rows+'</div>'+(logged.length?'<div class="note" style="margin-top:8px">Days logged: '+logged.length+' of 7 · Best day: '+best+'</div>':'')+'</div><div class="card"><h2>Average on logged days</h2><small>Consistency matters more than any single day — hair changes show over months.</small><div style="margin-top:6px">'+avg+'</div></div>';
+}
+function sheetPanel(){
+  return '<div class="fld"><label for="su">Web app URL</label><input type="text" id="su" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(cfg.url)+'"></div><div class="fld" style="margin-top:10px"><label for="st">Secret</label><input type="password" id="st" autocomplete="off" value="'+esc(cfg.token)+'"></div><div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="connect">Save &amp; sync</button>'+(hasSheet()?'<button class="btn sec" type="button" data-act="syncnow">Sync now</button>':'')+'</div>';
+}
+function viewProfile(){
+  const p=S.profile,T=targets(p);
+  const dietL={veg:'Vegetarian + dairy',egg:'Vegetarian + eggs & dairy',vegan:'Vegan'}[p.diet];
+  const lines=[['Age',p.age],['Height / weight',p.h+' cm · '+p.w+' kg'],['Diet',dietL],['Goal',{maintain:'Maintain weight',lose:'Lose weight',gain:'Gain weight'}[p.goal]]];
+  const tr=[['Energy',T.kcal.toLocaleString()+' kcal']].concat(NUT.map(n=>[n.n,num(T[n.k],n.d)+' '+n.u]));
+  return '<div class="top"><h1>Your profile</h1><span class="sync" id="sync"></span></div>'+
+  '<div class="card">'+lines.map(l=>'<div class="tr"><span class="mute">'+l[0]+'</span><b>'+esc(l[1])+'</b></div>').join('')+'<div style="margin-top:12px"><button class="btn sec" data-act="edit">Edit my answers</button></div></div>'+
+  '<div class="card"><h2>Your daily targets</h2><small>Personalised from your age, sex, size, activity and life stage.</small><div style="margin-top:6px">'+tr.map(l=>'<div class="tr"><span>'+l[0]+'</span><b>'+l[1]+'</b></div>').join('')+'</div><p class="note" style="margin-top:10px">Targets follow approximate ICMR-NIN (India) and NIH adult reference values; food amounts are typical per-serving estimates, so treat totals as a guide, not a lab result. This is not medical advice — if you have a diagnosed deficiency or health condition, follow your doctor’s plan.</p></div>'+
+  '<div class="card"><h2>Google Sheet sync</h2><p class="note" style="margin:6px 0 12px">'+(hasSheet()?'Connected. Every change is written to the “HairFuel” tab of your sheet.':'Paste the Web app URL and secret from your Apps Script (see the README on GitHub). Until then, data stays on this device.')+'</p>'+sheetPanel()+'</div>'+
+  '<div class="card"><h2>Use it like an app</h2><p class="note" style="margin:6px 0 0">iPhone: Share → Add to Home Screen. Android: browser menu → Install app / Add to Home screen. It then opens full-screen like any other app.</p></div>'+
+  '<div class="card"><h2>Reset</h2><p class="note" style="margin:6px 0 10px">Deletes your profile and all logged days.</p><button class="btn '+(resetArm?'warn':'sec')+'" data-act="reset">'+(resetArm?'Tap again to delete everything':'Delete my data')+'</button></div>';
+}
+function navHtml(){
+  const ic={today:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',history:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>'};
+  const lb={today:'Today',log:'Log',history:'History',profile:'Profile'};
+  return '<div class="in">'+['today','log','history','profile'].map(v=>'<button data-act="tab" data-v="'+v+'" class="'+(view===v?'on':'')+'"'+(view===v?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[v]+'</svg>'+lb[v]+'</button>').join('')+'</div>';
+}
+
+/* ---------- onboarding form ---------- */
+function pill(type,name,val,label,on){return '<label class="pill"><input type="'+type+'" name="'+name+'" value="'+val+'"'+(on?' checked':'')+'><span>'+label+'</span></label>';}
+function viewForm(){
+  const P=S.profile||{},has=!!S.profile;
+  const g=(k,d)=>P[k]!==undefined?P[k]:d;
+  const arr=k=>P[k]||[];
+  const nm=(g('sex','')==='m');
+  return '<div class="welcome"><h1>'+(has?'Edit your answers':'Welcome to HairFuel 🌿')+'</h1><p class="mute" style="margin:6px 0 0">'+(has?'Your targets update right away.':'Answer a few questions so your daily hair-nutrition targets fit your body and diet. Takes about a minute.')+'</p></div>'+
+  (has?'':'<details class="card"><summary>Already set up? Connect your Google Sheet</summary><p class="note" style="margin:8px 0 12px">Loads your saved profile and food log from your sheet.</p>'+sheetPanel()+'</details>')+
+  '<form id="pf" class="card" novalidate>'+
+  '<div class="fld"><label for="name">First name (optional)</label><input type="text" id="name" name="name" maxlength="30" autocomplete="given-name" value="'+esc(g('name',''))+'"></div>'+
+  '<div class="grid" style="margin-top:10px"><div class="fld"><label for="age">Age</label><input type="number" id="age" name="age" inputmode="numeric" min="14" max="90" value="'+esc(g('age',''))+'"></div>'+
+  '<div class="fld"><label for="w">Weight (kg)</label><input type="number" id="w" name="w" inputmode="decimal" min="30" max="200" step="0.1" value="'+esc(g('w',''))+'"></div>'+
+  '<div class="fld"><label for="h">Height (cm)</label><input type="number" id="h" name="h" inputmode="numeric" min="120" max="220" value="'+esc(g('h',''))+'"></div></div><p class="hint" style="margin-top:6px">5 ft 6 in ≈ 168 cm · 5 ft 9 in ≈ 175 cm</p>'+
+  '<fieldset><legend>Sex <small>(sets energy and iron/zinc needs)</small></legend><div class="pills">'+pill('radio','sex','f','Female',g('sex','')==='f')+pill('radio','sex','m','Male',g('sex','')==='m')+pill('radio','sex','o','Prefer not to say',g('sex','')==='o')+'</div></fieldset>'+
+  '<div id="femq" class="'+(nm?'hide':'')+'"><fieldset><legend>Life stage</legend><div class="pills">'+pill('radio','stage','none','None of these',g('stage','none')==='none')+pill('radio','stage','pregnant','Pregnant',g('stage','')==='pregnant')+pill('radio','stage','lactating','Breastfeeding',g('stage','')==='lactating')+'</div></fieldset>'+
+  '<fieldset><legend>Periods</legend><div class="pills">'+pill('radio','periods','regular','Regular',g('periods','regular')==='regular')+pill('radio','periods','heavy','Heavy',g('periods','')==='heavy')+pill('radio','periods','none','No periods / post-menopause',g('periods','')==='none')+'</div><p class="hint">Heavy periods raise iron needs.</p></fieldset></div>'+
+  '<fieldset><legend>Activity level</legend><div class="pills">'+['Mostly sitting','Light (walks)','Moderate (gym 3–4×/wk)','Very active'].map((l,i)=>pill('radio','act',i,l,g('act',1)===i)).join('')+'</div></fieldset>'+
+  '<fieldset><legend>Weight goal</legend><div class="pills">'+pill('radio','goal','maintain','Maintain',g('goal','maintain')==='maintain')+pill('radio','goal','lose','Lose',g('goal','')==='lose')+pill('radio','goal','gain','Gain',g('goal','')==='gain')+'</div></fieldset>'+
+  '<fieldset><legend>Diet</legend><div class="pills">'+pill('radio','diet','veg','Vegetarian + dairy',g('diet','veg')==='veg')+pill('radio','diet','egg','Veg + eggs & dairy',g('diet','')==='egg')+pill('radio','diet','vegan','Vegan',g('diet','')==='vegan')+'</div></fieldset>'+
+  '<fieldset><legend>Allergies / intolerances</legend><div class="pills">'+pill('checkbox','allergies','lactose','Lactose',arr('allergies').includes('lactose'))+pill('checkbox','allergies','nuts','Nuts / peanuts',arr('allergies').includes('nuts'))+pill('checkbox','allergies','soy','Soy',arr('allergies').includes('soy'))+'</div><p class="hint">Foods you can’t have are hidden and never suggested.</p></fieldset>'+
+  '<fieldset><legend>Sun exposure (arms/face, midday)</legend><div class="pills">'+pill('radio','sun','rare','Rarely',g('sun','some')==='rare')+pill('radio','sun','some','Sometimes',g('sun','some')==='some')+pill('radio','sun','daily','15+ min most days',g('sun','')==='daily')+'</div></fieldset>'+
+  '<fieldset><legend>Chai or coffee with meals?</legend><div class="pills">'+pill('radio','tea','yes','Yes, often',g('tea',false)===true)+pill('radio','tea','no','Not really',g('tea',false)!==true)+'</div></fieldset>'+
+  '<fieldset><legend>Your hair concerns <small>(pick any)</small></legend><div class="pills">'+pill('checkbox','concerns','hairfall','Hair fall',arr('concerns').includes('hairfall'))+pill('checkbox','concerns','thinning','Thinning',arr('concerns').includes('thinning'))+pill('checkbox','concerns','dry','Dry / brittle',arr('concerns').includes('dry'))+pill('checkbox','concerns','dandruff','Dandruff',arr('concerns').includes('dandruff'))+pill('checkbox','concerns','slow','Slow growth',arr('concerns').includes('slow'))+'</div><p class="hint">These highlight the nutrients to focus on.</p></fieldset>'+
+  '<fieldset><legend>Deficiency a doctor has found <small>(optional)</small></legend><div class="pills">'+pill('checkbox','defs','iron','Iron / ferritin',arr('defs').includes('iron'))+pill('checkbox','defs','vitD','Vitamin D',arr('defs').includes('vitD'))+pill('checkbox','defs','b12','Vitamin B12',arr('defs').includes('b12'))+'</div></fieldset>'+
+  '<div class="err hide" id="ferr" role="alert"></div>'+
+  '<div style="margin-top:16px"><button class="btn" type="submit">'+(has?'Save changes':'Create my plan')+'</button>'+(has?'<button class="btn sec" type="button" data-act="cancelform" style="margin-top:8px">Cancel</button>':'')+'</div>'+
+  '<p class="note" style="margin-top:12px">Your answers stay in your own private space and are used only to personalise targets. Not medical advice.</p></form>';
+}
+function submitForm(){
+  const fd=new FormData($('#pf')),err=[];
+  const sex=fd.get('sex'),age=+fd.get('age'),w=+fd.get('w'),h=+fd.get('h');
+  if(!sex)err.push('Please choose an option for sex.');
+  if(!(age>=14&&age<=90))err.push('Age should be between 14 and 90.');
+  if(!(w>=30&&w<=200))err.push('Weight should be between 30 and 200 kg.');
+  if(!(h>=120&&h<=220))err.push('Height should be between 120 and 220 cm.');
+  const box=$('#ferr');
+  if(err.length){box.innerHTML=err.map(esc).join('<br>');box.classList.remove('hide');box.scrollIntoView({block:'center'});return;}
+  const nonm=sex!=='m';
+  S.profile={name:(fd.get('name')||'').trim().slice(0,30),age,sex,h,w,act:+fd.get('act'),goal:fd.get('goal'),diet:fd.get('diet'),allergies:fd.getAll('allergies'),stage:nonm?(fd.get('stage')||'none'):'none',periods:nonm?(fd.get('periods')||'regular'):'none',sun:fd.get('sun'),tea:fd.get('tea')==='yes',concerns:fd.getAll('concerns'),defs:fd.getAll('defs')};
+  saveLocal();syncProfile();editing=false;view='today';render();toast('Plan ready — targets set for you');
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  const app=$('#app'),nav=$('#nav');
+  if(!S.profile||editing){app.innerHTML=viewForm();nav.style.display='none';window.scrollTo(0,0);return;}
+  nav.style.display='flex';
+  app.innerHTML={today:viewToday,log:viewLog,history:viewHistory,profile:viewProfile}[view]();
+  nav.innerHTML=navHtml();
+  if(view==='log')renderFoodList();
+  paintSync();
+}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800);}
+function addFood(id){
+  const f=F[id];if(!f)return;
+  const es=S.days[date]=S.days[date]||[];
+  const ex=es.find(e=>e.f===id&&e.m===meal);
+  if(ex)ex.q=Math.min(20,ex.q+1);else es.push({id:uid(),f:id,q:1,m:meal,t:Date.now()});
+  persistDay(date);toast('Added '+f.n+' to '+meal.toLowerCase());
+  if(view==='log')refreshLog();else render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='tab'){view=b.dataset.v;resetArm=false;render();window.scrollTo(0,0);}
+  else if(a==='prevday'){date=addDays(date,-1);render();}
+  else if(a==='nextday'){if(date<todayStr()){date=addDays(date,1);render();}}
+  else if(a==='add')addFood(b.dataset.id);
+  else if(a==='meal'){meal=b.dataset.m;document.querySelectorAll('[data-act=meal]').forEach(x=>x.classList.toggle('on',x.dataset.m===meal));}
+  else if(a==='cat'){cat=b.dataset.c;document.querySelectorAll('[data-act=cat]').forEach(x=>x.classList.toggle('on',x.dataset.c===cat));renderFoodList();}
+  else if(a==='inc'||a==='dec'||a==='del'){
+    const es=S.days[date]||[],i=es.findIndex(x=>x.id===b.dataset.eid);if(i<0)return;
+    if(a==='del')es.splice(i,1);else if(a==='inc')es[i].q=Math.min(20,es[i].q+.5);else es[i].q=Math.max(.5,es[i].q-.5);
+    persistDay(date);refreshLog();
+  }
+  else if(a==='connect'){
+    cfg.url=($('#su').value||'').trim();cfg.token=($('#st').value||'').trim();saveCfg();
+    if(!hasSheet()){toast('Enter the full …/exec URL and your secret');return;}
+    syncFromSheet(true).then(ok=>{if(ok)toast('Connected to your Google Sheet');});
+  }
+  else if(a==='syncnow'){syncFromSheet(true).then(ok=>{if(ok)toast('Synced');});}
+  else if(a==='edit'){editing=true;render();}
+  else if(a==='cancelform'){editing=false;render();}
+  else if(a==='reset'){
+    if(!resetArm){resetArm=true;render();return;}
+    const ds2=Object.keys(S.days);S.profile=null;S.days={};resetArm=false;editing=false;saveLocal();
+    if(hasSheet()){syncProfile();ds2.forEach(d=>syncDay(d));}
+    render();
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){search=e.target.value;renderFoodList();}});
+document.addEventListener('change',e=>{if(e.target.name==='sex'){const f=$('#femq');if(f)f.classList.toggle('hide',e.target.value==='m');}});
+document.addEventListener('submit',e=>{if(e.target.id==='pf'){e.preventDefault();submitForm();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!==lastToday){if(date===lastToday)date=todayStr();lastToday=todayStr();meal=defaultMeal();render();}});
+
+loadLocal();loadCfg();render();if(hasSheet())syncFromSheet(false);
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
